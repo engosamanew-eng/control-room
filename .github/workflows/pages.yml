@@ -1,0 +1,38 @@
+name: land-files
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: write the project pages and point the write box at the bot
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p p/concrete
+          cat > p/concrete/index.html <<'PAGE0'
+          <!doctype html>          <html lang="ar" dir="rtl">          <head>          <meta charset="utf-8">          <meta name="viewport" content="width=device-width, initial-scale=1">          <title>بحث الخرسانة المتقدمة — لوحة غرفة العمليات</title>          <meta name="description" content="البريزنتيشن جاهزة في ٢٦ شريحة، والموقع موقوف مؤقتًا لحد ما محاور البحث تتبني من جديد.">          <meta name="robots" content="noindex">          <meta name="theme-color" content="#08090b">          <link rel="icon" href="../../favicon.svg" type="image/svg+xml">          <link rel="stylesheet" href="../../styles.css">          </head>          <body data-view="item" data-slug="concrete" data-root="../../">          <main class="wrap">            <div id="app"></div>            <noscript><p>الصفحة محتاجة JavaScript عشان تقرا ملف البيانات وتعرضه. من غيره مش هتشوف غير العنوان.</p></noscript>          </main>          <script src="../../app.js"></script>          </body>          </html>          PAGE0
+          mkdir -p p/portfolio
+          cat > p/portfolio/index.html <<'PAGE1'
+          <!doctype html>          <html lang="ar" dir="rtl">          <head>          <meta charset="utf-8">          <meta name="viewport" content="width=device-width, initial-scale=1">          <title>الموقع الشخصي — لوحة غرفة العمليات</title>          <meta name="description" content="الموقع شغال ومرفوع، ناقصه صوت أسامة نفسه.">          <meta name="robots" content="noindex">          <meta name="theme-color" content="#08090b">          <link rel="icon" href="../../favicon.svg" type="image/svg+xml">          <link rel="stylesheet" href="../../styles.css">          </head>          <body data-view="item" data-slug="portfolio" data-root="../../">          <main class="wrap">            <div id="app"></div>            <noscript><p>الصفحة محتاجة JavaScript عشان تقرا ملف البيانات وتعرضه. من غيره مش هتشوف غير العنوان.</p></noscript>          </main>          <script src="../../app.js"></script>          </body>          </html>          PAGE1
+          mkdir -p p/board
+          cat > p/board/index.html <<'PAGE2'
+          <!doctype html>          <html lang="ar" dir="rtl">          <head>          <meta charset="utf-8">          <meta name="viewport" content="width=device-width, initial-scale=1">          <title>لوحة العمليات — لوحة غرفة العمليات</title>          <meta name="description" content="جاهزة على الموبايل، مستنية قرار النشر.">          <meta name="robots" content="noindex">          <meta name="theme-color" content="#08090b">          <link rel="icon" href="../../favicon.svg" type="image/svg+xml">          <link rel="stylesheet" href="../../styles.css">          </head>          <body data-view="item" data-slug="board" data-root="../../">          <main class="wrap">            <div id="app"></div>            <noscript><p>الصفحة محتاجة JavaScript عشان تقرا ملف البيانات وتعرضه. من غيره مش هتشوف غير العنوان.</p></noscript>          </main>          <script src="../../app.js"></script>          </body>          </html>          PAGE2
+          mkdir -p p/letter
+          cat > p/letter/index.html <<'PAGE3'
+          <!doctype html>          <html lang="ar" dir="rtl">          <head>          <meta charset="utf-8">          <meta name="viewport" content="width=device-width, initial-scale=1">          <title>جواب الفرح — لوحة غرفة العمليات</title>          <meta name="description" content="مستني التصميم.">          <meta name="robots" content="noindex">          <meta name="theme-color" content="#08090b">          <link rel="icon" href="../../favicon.svg" type="image/svg+xml">          <link rel="stylesheet" href="../../styles.css">          </head>          <body data-view="item" data-slug="letter" data-root="../../">          <main class="wrap">            <div id="app"></div>            <noscript><p>الصفحة محتاجة JavaScript عشان تقرا ملف البيانات وتعرضه. من غيره مش هتشوف غير العنوان.</p></noscript>          </main>          <script src="../../app.js"></script>          </body>          </html>          PAGE3
+          if grep -q "var TELEGRAM_BOT = '';" app.js; then
+            sed -i "s/var TELEGRAM_BOT = '';/var TELEGRAM_BOT = 'instinct_telegram_bot';/" app.js
+          fi
+          rm -f .github/workflows/pages.yml
+          git add -A
+          if git diff --cached --quiet; then echo nothing; exit 0; fi
+          git commit -m "land the project pages and the write box link"
+          git push origin HEAD:main
