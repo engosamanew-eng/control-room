@@ -1,0 +1,42 @@
+name: rename-files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: strip the upload prefix from root files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          shopt -s nullglob
+          changed=0
+          for f in [0-9]*-*; do
+            if [ ! -f "$f" ]; then continue; fi
+            new="${f#*-}"
+            if [ -e "$new" ]; then
+              echo "skip $f: $new already exists"
+              continue
+            fi
+            git mv -- "$f" "$new"
+            echo "$f -> $new"
+            changed=1
+          done
+          if [ "$changed" -eq 0 ]; then echo "nothing renamed"; fi
+          rm -f .github/workflows/rename.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "rename the uploaded files to their real names"
+          git push origin HEAD:main
