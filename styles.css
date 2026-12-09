@@ -172,3 +172,21 @@ noscript p{border:1px solid rgba(224,176,98,.42);border-radius:12px;padding:16px
   .waiting li{padding-block:17px;padding-inline:52px 17px;}
   .snap-row{font-size:14.5px;}
 }
+
+/* ---------- write box ---------- */
+.say{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;}
+.say-hint{margin:0 0 12px;font-size:14.5px;color:var(--ink-3);max-width:60ch;}
+.say textarea{
+  display:block;width:100%;max-width:640px;min-height:92px;
+  background:#0b0c0f;border:1px solid var(--line);border-radius:12px;
+  color:var(--ink);font:inherit;font-size:16px;line-height:1.7;padding:12px 14px;resize:vertical;
+}
+.say textarea:focus{outline:none;border-color:rgba(126,196,178,.5);}
+.say textarea::placeholder{color:rgba(244,241,234,.35);}
+.say .btn{
+  margin-top:10px;display:inline-flex;align-items:center;gap:8px;
+  background:rgba(126,196,178,.12);border:1px solid rgba(126,196,178,.45);color:var(--teal);
+  border-radius:999px;padding:9px 18px;font:inherit;font-size:15.5px;font-weight:600;cursor:pointer;
+}
+.say .btn:disabled{opacity:.4;cursor:default;}
+.say-note{margin:10px 0 0;font-size:13.5px;color:var(--ink-3);max-width:58ch;min-height:1.2em;}

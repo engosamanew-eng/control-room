@@ -161,6 +161,60 @@
     return f;
   }
 
+
+  /* ---------- write to the board: a hand-off, never a pretend send ---------- */
+  var TELEGRAM_BOT = 'instinct_telegram_bot';
+
+  function instructionBox(contextName){
+    var wrap = el('section', 'say');
+    wrap.appendChild(el('h2', 'sec', 'WRITE'));
+    wrap.appendChild(el('h3', 'sec', 'اكتبلي حاجة'));
+    wrap.appendChild(el('p', 'say-hint', 'الكلام بيروح على تيليجرام ومعاه اسم الحاجة اللي بتتكلم عنها، فمش محتاج تقول أنت بتتكلم عن إيه.'));
+
+    var ta = el('textarea');
+    ta.setAttribute('rows', '3');
+    ta.setAttribute('placeholder', 'اكتب اللي عايزه…');
+    ta.setAttribute('aria-label', 'اكتبلي حاجة');
+    wrap.appendChild(ta);
+
+    var btn = el('button', 'btn', 'افتح تيليجرام');
+    btn.type = 'button';
+    btn.disabled = true;
+    wrap.appendChild(btn);
+
+    var note = el('p', 'say-note', '');
+    wrap.appendChild(note);
+
+    function payload(){
+      var text = (ta.value || '').trim();
+      return text ? (contextName + '\n\n' + text) : '';
+    }
+
+    ta.addEventListener('input', function(){
+      btn.disabled = !payload();
+      note.textContent = '';
+    });
+
+    btn.addEventListener('click', function(){
+      var body = payload();
+      if (!body) return;
+      var copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(body).then(function(){}, function(){});
+          copied = true;
+        }
+      } catch (e) { copied = false; }
+      var link = TELEGRAM_BOT ? ('https://t.me/' + TELEGRAM_BOT + '?text=' + encodeURIComponent(body)) : 'https://t.me/';
+      window.open(link, '_blank', 'noopener');
+      note.textContent = copied
+        ? 'فتحت تيليجرام. النص كمان اتنسخ، فلو مش لقيته هناك الصقه وابعت. الصفحة مش بتعرف لو الرسالة اتبعتت.'
+        : 'فتحت تيليجرام. لو النص مش موجود هناك، انسخه من الخانة اللي فوق والصقه. الصفحة مش بتعرف لو الرسالة اتبعتت.';
+    });
+
+    return wrap;
+  }
+
   /* ---------- board ---------- */
   function renderBoard(data){
     var head = el('header', 'hero');
@@ -231,6 +285,8 @@
       s2.appendChild(st);
     }
     mount.appendChild(s2);
+
+    mount.appendChild(instructionBox('لوحة العمليات'));
 
     var f = footer('الصفحة وصفحات المشاريع بتقرا ملف واحد، board.json، من نفس المستودع. مفيش توكنات ولا بيك إند ولا حاجة بتتحدّث لوحدها.');
     f.lastChild.innerHTML = fresh.stampHtml ? 'آخر تحديث ' + fresh.stampHtml : 'مفيش صورة';
@@ -332,6 +388,8 @@
     box.appendChild(el('p', 'what', hit.waiting_for || (none ? 'مفيش حاجة واقفة على المشروع ده.' : 'مفيش تفصيل مكتوب عن اللي مستني.')));
     s4.appendChild(box);
     mount.appendChild(s4);
+
+    mount.appendChild(instructionBox(hit.name || 'مشروع'));
 
     var f = footer('الصفحة دي بتقرا نفس ملف اللوحة، board.json، من نفس المستودع.');
     f.lastChild.innerHTML = fresh.stampHtml ? 'آخر تحديث ' + fresh.stampHtml : 'مفيش صورة';
